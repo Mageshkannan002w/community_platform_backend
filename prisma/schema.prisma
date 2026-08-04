@@ -56,7 +56,7 @@ model TagsMaster{
    @@map("tags_masters")
 }
 model Users{
-   id String @id @default(uuid())
+   id String @id @default(uuid()) @db.Uuid
    full_name String @unique 
    role_id String @db.Uuid
    role RolesMaster  @relation(fields: [role_id],references: [id])
