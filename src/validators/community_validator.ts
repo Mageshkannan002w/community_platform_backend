@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const createCommunitySchema = z.object({
   name: z.string().min(2, "Community name must be at least 2 characters"),
-  owner_id: z.string().uuid("Invalid owner_id UUID format"),
+  owner_id: z.uuid("Invalid owner_id UUID format"),
   description: z.string().optional().nullable(),
   banner_url: z.string().optional().nullable(),
   logo_url: z.string().optional().nullable(),

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import * as communityService from "../services/community_service";
-import { asyncHandler, ApiResponse, BadRequestError, NotFoundError, ConflictError } from "../utils";
+import { asyncHandler, ApiResponse, BadRequestError, NotFoundError, ConflictError, getPagination } from "../utils";
 import { createCommunitySchema, updateCommunitySchema } from "../validators/community_validator";
 import { idParamSchema } from "../validators/user_validator";
 
@@ -32,11 +32,7 @@ export const handle_get_community_by_id = asyncHandler(async (req: Request, res:
 });
 
 export const handle_get_all_communities = asyncHandler(async (req: Request, res: Response) => {
-  const page = req.query.page ? Math.max(1, Number(req.query.page)) : 1;
-  const limit = req.query.limit ? Math.max(1, Number(req.query.limit)) : 10;
-  const search = req.query.search as string;
-
-  const skip = (page - 1) * limit;
+  const { page, limit, skip, search } = getPagination(req);
   const whereCondition: any = {};
 
   if (search) {

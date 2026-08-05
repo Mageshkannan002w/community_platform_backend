@@ -5,7 +5,7 @@ import {
   handle_get_all_communities,
   handle_update_community_by_id,
   handle_delete_community_by_id,
-} from "../controllers/community_controller";
+} from "../../controllers/community_controller";
 
 const router = Router();
 

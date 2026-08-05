@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import * as userService from "../services/user_service";
-import { asyncHandler, ApiResponse, BadRequestError, NotFoundError, ConflictError } from "../utils";
+import { asyncHandler, ApiResponse, BadRequestError, NotFoundError, ConflictError, getPagination } from "../utils";
 import { createUserSchema, updateUserSchema, idParamSchema } from "../validators/user_validator";
 
 export const handle_create_user = asyncHandler(async (req: Request, res: Response) => {
@@ -36,11 +36,7 @@ export const handle_get_user_by_id = asyncHandler(async (req: Request, res: Resp
 });
 
 export const handle_get_all_users = asyncHandler(async (req: Request, res: Response) => {
-  const page = req.query.page ? Math.max(1, Number(req.query.page)) : 1;
-  const limit = req.query.limit ? Math.max(1, Number(req.query.limit)) : 10;
-  const search = req.query.search as string;
-
-  const skip = (page - 1) * limit;
+  const { page, limit, skip, search } = getPagination(req);
   const whereCondition: any = { is_active: true };
 
   if (search) {

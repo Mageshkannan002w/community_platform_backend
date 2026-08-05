@@ -5,7 +5,7 @@ import {
   handle_get_all_users,
   handle_update_user_by_id,
   handle_delete_user_by_id,
-} from "../controllers/user_controller";
+} from "../../controllers/user_controller";
 
 const router = Router();
 

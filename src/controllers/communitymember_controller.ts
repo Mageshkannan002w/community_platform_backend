@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import * as memberService from "../services/communitymember_service";
-import { asyncHandler, ApiResponse, BadRequestError, NotFoundError, ConflictError } from "../utils";
+import { asyncHandler, ApiResponse, BadRequestError, NotFoundError, ConflictError, getPagination } from "../utils";
 import { addCommunityMemberSchema, updateCommunityMemberSchema } from "../validators/communitymember_validator";
 import { idParamSchema } from "../validators/user_validator";
 
@@ -35,12 +35,10 @@ export const handle_get_community_member_by_id = asyncHandler(async (req: Reques
 });
 
 export const handle_get_community_members = asyncHandler(async (req: Request, res: Response) => {
-  const page = req.query.page ? Math.max(1, Number(req.query.page)) : 1;
-  const limit = req.query.limit ? Math.max(1, Number(req.query.limit)) : 10;
+  const { page, limit, skip } = getPagination(req);
   const community_id = req.query.community_id as string;
   const user_id = req.query.user_id as string;
 
-  const skip = (page - 1) * limit;
   const whereCondition: any = { isDeleted: false };
 
   if (community_id) {

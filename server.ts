@@ -1,12 +1,9 @@
 import express from "express";
-import dotenv from "dotenv";
 import cors from "cors";
 import routes from "./src/routes";
 import { errorHandler } from "./src/middlewares";
+import { env } from "./src/config";
 
-dotenv.config();
-
-const PORT = process.env.PORT || 3000;
 const app = express();
 
 app.use(
@@ -27,6 +24,6 @@ app.use("/api", routes);
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+app.listen(env.PORT, () => {
+  console.log(`Server running in ${env.NODE_ENV} mode on port ${env.PORT}`);
 });

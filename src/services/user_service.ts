@@ -26,6 +26,9 @@ export const find_user_by_email = async (email: string) => {
       email: email,
       is_active: true,
     },
+    include:{
+      role:true
+    },
   });
 };
 
@@ -73,3 +76,15 @@ export const soft_delete_user = async (id: string) => {
     select: USER_OMIT_PASSWORD_SELECT,
   });
 };
+
+export const update_user_password = async (id: string, password_hash: string) => {
+  return await prisma.users.update({
+    where: { id },
+    data: {
+      password: password_hash,
+      updated_at: new Date(),
+    },
+    select: USER_OMIT_PASSWORD_SELECT,
+  });
+};
+
