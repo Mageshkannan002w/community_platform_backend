@@ -37,8 +37,8 @@ export const handle_get_all_communities = asyncHandler(async (req: Request, res:
 
   if (search) {
     whereCondition.OR = [
-      { name: { contains: search, mode: "insensitive" } },
-      { description: { contains: search, mode: "insensitive" } },
+      { name: { contains: search, } },
+      { description: { contains: search } },
     ];
   }
 

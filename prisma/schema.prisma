@@ -81,6 +81,10 @@ model Users{
    community_converation_participants ConversationParticipant[] @relation("ConversationParticipantUser")
    coversation_user_removed ConversationParticipant[] @relation("ConversationRemovedByUser")
    conversation_messages Message[]
+   followed_users UserFollowers[] @relation("user_followers")
+   following_users UserFollowers[] @relation("user_following")
+   blocker_users UserBlocks[] @relation("user_blocker")
+   blocked_users UserBlocks[] @relation("user_blocked")
    
 
    @@map("users")
@@ -89,7 +93,7 @@ model Users{
 model Communities{
   id String @id @db.Uuid @default(uuid())
   owner_id String @db.Uuid 
-  owner Users @relation(fields: [owner_id],references: [id])
+  owner Users @relation(fields: [owner_id], references: [id], onDelete: Cascade)
   name String
   description String? @db.Text
   banner_url String? @db.Text
@@ -110,8 +114,8 @@ model Communities{
 model CommunityCategory{
   community_id String @db.Uuid @default(uuid())
   catogory_id String @db.Uuid()
-  community Communities @relation(fields: [community_id],references: [id])
-  catogory CategoriesMaster @relation(fields: [catogory_id],references: [id])
+  community Communities @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  catogory CategoriesMaster @relation(fields: [catogory_id], references: [id], onDelete: Cascade)
   @@id([community_id,catogory_id])
 
   @@map("community_categories")
@@ -121,15 +125,15 @@ model CommunityFollowers{
     id String @id @db.Uuid @default(uuid())
     community_id String @db.Uuid
     follower_id String @db.Uuid
-    follower Users  @relation(fields: [follower_id],references: [id])
-    community Communities @relation(fields: [community_id],references: [id])
+    follower Users  @relation(fields: [follower_id], references: [id], onDelete: Cascade)
+    community Communities @relation(fields: [community_id], references: [id], onDelete: Cascade)
 
     @@map("community_followers")
 }
 model UserBookmarks{
    id String @id @db.Uuid @default(uuid())
    user_id String @db.Uuid
-   user Users @relation(fields: [user_id],references: [id])
+   user Users @relation(fields: [user_id], references: [id], onDelete: Cascade)
    entity_type String
    entity_id String @db.Uuid
    created_at DateTime @default(now())
@@ -140,11 +144,11 @@ model Attachments{
    id String @id @db.Uuid @default(uuid())
    entity_id String @db.Uuid
    uploader_id String @db.Uuid
-   uploaded_by Users @relation(fields: [uploader_id],references: [id])
+   uploaded_by Users @relation(fields: [uploader_id], references: [id], onDelete: Cascade)
    created_at DateTime @default(now())
    announcement_attachments Announcement[]
    discussion_attachments Discussions[]
-
+    
    @@map("attachments")
 }
 model UserFollowers {
@@ -152,8 +156,10 @@ model UserFollowers {
    follower_id String @db.Uuid
    following_id String @db.Uuid
    followed_at DateTime @default(now())
-
+   followers Users @relation("user_followers", fields: [follower_id], references: [id], onDelete: Cascade)
+   following Users @relation("user_following", fields: [following_id], references: [id], onDelete: Cascade)
    @@map("user_followers")
+   @@unique([follower_id, following_id])
 }
 model UserBlocks {
    id String @id  @db.Uuid @default(uuid())
@@ -161,7 +167,8 @@ model UserBlocks {
    blocked_id String @db.Uuid
    reason String? @db.Text
    blocked_at DateTime @default(now())
-
+   blocker Users @relation("user_blocker", fields: [blocker_id], references: [id], onDelete: Cascade)
+   blocked Users @relation("user_blocked", fields: [blocked_id], references: [id], onDelete: Cascade)
    @@map("user_blocks")
 }
 model Announcement {
@@ -176,9 +183,9 @@ model Announcement {
   expiresAt   DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
-  community    Communities   @relation(fields: [communityId], references: [id])
-  author       Users       @relation(fields: [authorId], references: [id])
-  attachment   Attachments? @relation(fields: [attachmentId], references: [id])
+  community    Communities   @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  author       Users       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  attachment   Attachments? @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
 
   @@map("announcements")
 }
@@ -193,8 +200,8 @@ model CommunityRequests {
   deletedBy  String?   @db.Uuid
   updatedBy  String?   @db.Uuid
 
-   sender Users @relation("request_sender",fields: [sender_id],references: [id])
-   receiver Users @relation("request_receiver",fields: [receiver_id],references: [id])
+   sender Users @relation("request_sender", fields: [sender_id], references: [id], onDelete: Cascade)
+   receiver Users @relation("request_receiver", fields: [receiver_id], references: [id], onDelete: Cascade)
 
    @@map("community_requests")
 }
@@ -213,8 +220,8 @@ model CommunityMembers {
   updated_at  DateTime   @updatedAt
   updated_by   String?    @db.Uuid
 
-  community Communities @relation(fields: [community_id], references: [id])
-  user      Users       @relation(fields: [user_id], references: [id])
+  community Communities @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  user      Users       @relation(fields: [user_id], references: [id], onDelete: Cascade)
   member_role RolesMaster @relation(fields: [role], references: [id])
 
   @@map("community_members")
@@ -231,9 +238,9 @@ model Discussions {
   created_at  DateTime     @default(now())
   updated_at DateTime     @updatedAt
 
-  community      Communities @relation(fields: [community_id], references: [id])
-  author         Users   @relation(fields: [author_id], references: [id])
-  attachment     Attachments? @relation(fields: [attachments_id], references: [id])
+  community      Communities @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  author         Users   @relation(fields: [author_id], references: [id], onDelete: Cascade)
+  attachment     Attachments? @relation(fields: [attachments_id], references: [id], onDelete: SetNull)
    replies DiscussionReply[]
    tags DiscussionTags[]
 
@@ -249,7 +256,7 @@ model DiscussionReply {
   updatedAt     DateTime   @updatedAt
 
   discussion    Discussions  @relation(fields: [discussionId], references: [id], onDelete: Cascade)
-  parentReply   DiscussionReply?  @relation("ReplyHierarchy", fields: [parentReplyId], references: [id])
+  parentReply   DiscussionReply?  @relation("ReplyHierarchy", fields: [parentReplyId], references: [id], onDelete: Cascade)
   childReplies  DiscussionReply[] @relation("ReplyHierarchy")
   author        Users    @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
@@ -291,7 +298,7 @@ model ConversationParticipant {
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         Users  @relation("ConversationParticipantUser", fields: [userId], references: [id], onDelete: Cascade)
-  removed_user  Users?  @relation("ConversationRemovedByUser", fields: [removedBy], references: [id])
+  removed_user  Users?  @relation("ConversationRemovedByUser", fields: [removedBy], references: [id], onDelete: SetNull)
 
   @@id([conversationId, userId])
 

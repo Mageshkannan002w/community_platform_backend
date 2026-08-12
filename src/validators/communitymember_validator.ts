@@ -9,5 +9,5 @@ export const addCommunityMemberSchema = z.object({
 export const updateCommunityMemberSchema = z.object({
   role: z.uuid().optional(),
   isDeleted: z.boolean().optional(),
-  isActive: z.string().uuid().optional().nullable(),
+  isActive: z.uuid().optional().nullable(),
 });

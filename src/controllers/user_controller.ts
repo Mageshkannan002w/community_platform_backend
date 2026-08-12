@@ -41,8 +41,8 @@ export const handle_get_all_users = asyncHandler(async (req: Request, res: Respo
 
   if (search) {
     whereCondition.OR = [
-      { full_name: { contains: search, mode: "insensitive" } },
-      { email: { contains: search, mode: "insensitive" } },
+      { full_name: { contains: search,} },
+      { email: { contains: search,} },
     ];
   }
 
