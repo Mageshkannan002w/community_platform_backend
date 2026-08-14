@@ -1,22 +1,29 @@
-
 import express from "express";
-import dotenv from "dotenv"
-import cors from "cors"
-dotenv.config();
-const PORT = process.env.PORT || 3000;
-const app=express();
-app.use(cors({
-    origin:"*",
-    allowedHeaders:"*",
-    methods:"*"
-}))
+import cors from "cors";
+import routes from "./src/routes";
+import { errorHandler } from "./src/middlewares";
+import { env } from "./src/config";
+
+const app = express();
+
+app.use(
+  cors({
+    origin: "*",
+    allowedHeaders: "*",
+    methods: "*",
+  })
+);
+
 app.use(express.json());
-app.get("/health",(req,res)=>{
-    return res.json({"message":{
-        "status":"ok"
-    }})
-})
-app.listen(PORT,()=>{
-    console.log(`Server is running in port ${PORT}`);
-    
-})
+
+app.get("/health", (req, res) => {
+  return res.json({ status: "ok" });
+});
+
+app.use("/api", routes);
+
+app.use(errorHandler);
+
+app.listen(env.PORT, () => {
+  console.log(`Server running in ${env.NODE_ENV} mode on port ${env.PORT}`);
+});
